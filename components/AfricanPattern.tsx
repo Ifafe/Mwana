@@ -3,18 +3,24 @@ import React, { useId } from "react";
 interface AfricanPatternProps {
   className?: string;
   opacity?: number;
+  mobileVisible?: boolean;
 }
 
 /**
  * Subtle geometric texture inspired by Angolan Samakaka & Chokwe Sona motifs.
  * Uses useId() so multiple instances on the same page never collide in SVG defs.
+ * Hidden on mobile (< md) by default unless mobileVisible is true.
  */
-export function AfricanPattern({ className = "", opacity = 0.04 }: AfricanPatternProps) {
+export function AfricanPattern({
+  className = "",
+  opacity = 0.04,
+  mobileVisible = false,
+}: AfricanPatternProps) {
   const patternId = useId();
 
   return (
     <div
-      className={`absolute inset-0 pointer-events-none select-none ${className}`}
+      className={`${mobileVisible ? "" : "hidden md:block "}absolute inset-0 pointer-events-none select-none ${className}`}
       style={{ opacity }}
       aria-hidden="true"
     >

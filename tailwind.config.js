@@ -29,9 +29,9 @@ module.exports = {
         muted: "#526075",
       },
       fontFamily: {
-        sans: ["Plus Jakarta Sans", "system-ui", "-apple-system", "sans-serif"],
-        display: ["Plus Jakarta Sans", "system-ui", "-apple-system", "sans-serif"],
-        serif: ["Lora", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "Plus Jakarta Sans", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-sans)", "Plus Jakarta Sans", "system-ui", "-apple-system", "sans-serif"],
+        serif: ["var(--font-serif)", "Lora", "Georgia", "serif"],
       },
       boxShadow: {
         soft: "0 16px 40px -12px rgba(15, 23, 42, 0.07)",

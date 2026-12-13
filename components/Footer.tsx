@@ -1,18 +1,30 @@
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { navItems, contactDetails } from "../data/siteData";
-import { Mail, Phone, MapPin, Clock, ArrowRight } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, ArrowRight, PhoneCall } from "lucide-react";
 
 export function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (email.trim()) {
       setSubscribed(true);
       setEmail("");
-      setTimeout(() => setSubscribed(false), 6000);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+      timeoutRef.current = setTimeout(() => setSubscribed(false), 6000);
     }
   };
 
@@ -26,36 +38,84 @@ export function Footer() {
       </div>
 
       {/* Upper Footer */}
-      <div className="mx-auto max-w-7xl px-4 pt-16 pb-12 sm:px-6 lg:px-8 border-b border-slate-800/70">
-        <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+      <div className="mx-auto max-w-7xl px-4 pt-5 pb-4 md:pt-16 md:pb-12 sm:px-6 lg:px-8 border-b border-slate-800/70">
+        <div className="grid gap-4 md:gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
           {/* Col 1: Brand & Newsletter */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="relative h-11 w-11 flex items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
-                <img src="/logo.png" alt="MWANA Angola" className="h-full w-full object-contain" />
+          <div className="space-y-3 md:space-y-6">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 md:gap-3">
+                <div className="relative h-9 w-9 md:h-11 md:w-11 flex items-center justify-center rounded-lg md:rounded-xl bg-white p-1 md:p-1.5 shadow-sm">
+                  <img
+                    src="/logo-96.webp"
+                    alt="MWANA Angola"
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <div>
+                  <span className="text-sm md:text-lg font-extrabold tracking-[0.18em] text-white block leading-none">
+                    MWANA
+                  </span>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.2em] md:tracking-[0.22em] text-slate-400 mt-0.5 md:mt-1 block">
+                    Angola · Protecção Infantil
+                  </span>
+                </div>
               </div>
-              <div>
-                <span className="text-lg font-extrabold tracking-[0.18em] text-white block leading-none">
-                  MWANA
-                </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400 mt-1 block">
-                  Angola · Proteção Infantil
-                </span>
-              </div>
+
+              <a
+                href="tel:15015"
+                className="md:hidden inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-terracotta/50 bg-red-950/40 px-3 py-1.5 text-xs font-semibold text-red-300 flex-shrink-0"
+              >
+                <PhoneCall size={13} />
+                SOS 15015
+              </a>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-slate-400">
-              Organização angolana sem fins lucrativos dedicada à proteção da criança, educação inclusiva, saúde comunitária e desenvolvimento sustentável.
+
+            <p className="hidden md:block max-w-sm text-sm leading-relaxed text-slate-400">
+              Organização angolana sem fins lucrativos dedicada à protecção da criança, educação inclusiva, saúde comunitária e desenvolvimento sustentável.
             </p>
-            <p className="font-serif italic text-sm text-amber-300/90 max-w-sm">
+            <p className="hidden md:block font-serif italic text-sm text-amber-300/90 max-w-sm">
               &ldquo;Crianças livres do estado de vulnerabilidade social.&rdquo;
             </p>
-            <div className="max-w-sm pt-1">
-              <p className="text-xs uppercase tracking-[0.18em] text-slate-400 mb-3 font-semibold">
+
+            {/* Mobile ultra-compact single-strip navigation */}
+            <nav
+              aria-label="Links rápidos"
+              className="md:hidden flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-slate-800/80 pt-3 text-xs text-slate-300"
+            >
+              <Link href="/centros" className="py-1 hover:text-white">
+                Centros
+              </Link>
+              <Link href="/doacoes" className="py-1 text-accent font-semibold hover:text-yellow-300">
+                Doar
+              </Link>
+              <Link href="/servicos" className="py-1 hover:text-white">
+                Serviços
+              </Link>
+              <Link href="/projetos" className="py-1 hover:text-white">
+                Projectos
+              </Link>
+              <Link href="/contactos" className="py-1 hover:text-white">
+                Contactos
+              </Link>
+              <a
+                href={`tel:${contactDetails.phone.replace(/\s+/g, "")}`}
+                className="py-1 text-slate-400 hover:text-white"
+              >
+                {contactDetails.phone}
+              </a>
+            </nav>
+
+            <div className="hidden md:block max-w-sm pt-1">
+              <p className="text-xs font-semibold text-slate-400 mb-3 uppercase tracking-[0.18em]">
                 Subscreva a nossa Newsletter
               </p>
               {subscribed ? (
                 <div className="text-xs bg-emerald-950/70 text-emerald-300 border border-emerald-800/60 rounded-xl p-3.5">
-                  Obrigado por subscrever. Enviaremos novidades sobre os nossos projetos em Angola.
+                  Obrigado por subscrever. Enviaremos novidades sobre os nossos projectos em Angola.
                 </div>
               ) : (
                 <form onSubmit={handleSubscribe} className="flex gap-2">
@@ -80,8 +140,8 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Col 2: Organização */}
-          <div>
+          {/* Col 2: Organização (Desktop >= md) */}
+          <div className="hidden md:block">
             <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-white">
               Organização
             </h3>
@@ -114,8 +174,8 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Col 3: Navegação */}
-          <div>
+          {/* Col 3: Navegação (Desktop >= md) */}
+          <div className="hidden md:block">
             <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-white">
               Navegação
             </h3>
@@ -145,8 +205,8 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Col 4: Contactos */}
-          <div className="space-y-6">
+          {/* Col 4: Contactos (Desktop >= md) */}
+          <div className="hidden md:block space-y-6">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-white mb-5">
                 Sede em Luanda
@@ -222,17 +282,23 @@ export function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 text-xs text-slate-500 flex flex-col md:flex-row items-center justify-between gap-4">
-        <p>© {new Date().getFullYear()} MWANA Angola. Todos os direitos reservados. Associação Social sem fins lucrativos.</p>
-        <div className="flex flex-wrap gap-6">
+      <div className="mx-auto max-w-7xl px-4 py-3.5 md:py-7 sm:px-6 lg:px-8 text-xs text-slate-500 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-4">
+        <p>
+          © {new Date().getFullYear()} MWANA Angola
+          <span className="hidden md:inline">. Todos os direitos reservados. Associação Social sem fins lucrativos.</span>
+        </p>
+        <div className="flex flex-wrap gap-3.5 md:gap-6">
           <Link href="/politica-de-privacidade" className="hover:text-white transition-colors">
-            Política de Privacidade
+            <span className="md:hidden">Privacidade</span>
+            <span className="hidden md:inline">Política de Privacidade</span>
           </Link>
           <Link href="/termos" className="hover:text-white transition-colors">
-            Termos de Uso
+            <span className="md:hidden">Termos</span>
+            <span className="hidden md:inline">Termos de Uso</span>
           </Link>
           <Link href="/cookies" className="hover:text-white transition-colors">
-            Política de Cookies
+            <span className="md:hidden">Cookies</span>
+            <span className="hidden md:inline">Política de Cookies</span>
           </Link>
         </div>
       </div>

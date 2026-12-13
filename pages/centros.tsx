@@ -1,8 +1,9 @@
 import Head from "next/head";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Layout } from "../components/Layout";
 import { AfricanPattern } from "../components/AfricanPattern";
+import { ResponsiveImage } from "../components/ResponsiveImage";
 import {
   angolaProvinces,
   shelterCenters,
@@ -17,6 +18,7 @@ import {
   Check,
   ExternalLink,
   LocateFixed,
+  ChevronDown,
 } from "lucide-react";
 
 interface UserCoords {
@@ -65,6 +67,8 @@ export default function Centros() {
   const [regimeFilter, setRegimeFilter] = useState<"Todos" | "24h" | "Diurno">("Todos");
   const [searchQuery, setSearchQuery] = useState("");
   const [registered, setRegistered] = useState(false);
+  const [formOpenMobile, setFormOpenMobile] = useState(false);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const {
     register,
@@ -74,6 +78,20 @@ export default function Centros() {
   } = useForm<CenterRegistrationForm>({
     defaultValues: { regime: "24h" },
   });
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === "#cadastrar") {
+        setFormOpenMobile(true);
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => {
+      window.removeEventListener("hashchange", syncHash);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    };
+  }, []);
 
   const handleLocateUser = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -95,7 +113,7 @@ export default function Centros() {
         });
         setSelectedProvince("Todas");
         setGeoStatus("ready");
-        setGeoMessage("Centros ordenados por proximidade a partir da sua localização atual.");
+        setGeoMessage("Centros ordenados por proximidade a partir da sua localização actual.");
       },
       () => {
         setGeoStatus("error");
@@ -147,7 +165,8 @@ export default function Centros() {
   const onRegisterCenter = () => {
     setRegistered(true);
     reset();
-    setTimeout(() => setRegistered(false), 9000);
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = setTimeout(() => setRegistered(false), 9000);
   };
 
   return (
@@ -156,17 +175,63 @@ export default function Centros() {
         <title>Centros de Acolhimento e Rede de Apoio | MWANA Angola</title>
         <meta
           name="description"
-          content="Encontrou uma criança em situação de vulnerabilidade? Localize o centro de acolhimento mais próximo em Angola, acione a rede de apoio 24h ou cadastre o seu centro."
+          content="Encontrou uma criança em situação de vulnerabilidade? Localize o centro de acolhimento mais próximo em Angola, accione a rede de apoio 24h ou cadastre o seu centro."
         />
       </Head>
 
       <Layout>
-        {/* Action-first editorial header */}
-        <section className="relative bg-slate-950 text-white overflow-hidden pt-32 pb-16 sm:pt-36 sm:pb-20">
+        {/* Mobile (< md): compact action header */}
+        <section className="md:hidden pt-24 pb-6 bg-background dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800">
+          <div className="mx-auto max-w-7xl px-4 space-y-4">
+            <p className="border-l-2 border-terracotta pl-3 text-xs font-semibold text-terracotta dark:text-red-400">
+              Protecção Infantil · Resposta Imediata
+            </p>
+            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">
+              Ache o centro mais próximo
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Localize um centro verificado perto de si ou ligue para a rede oficial 24h.
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <a
+                href="tel:15015"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta text-white font-semibold px-3 py-2.5 text-sm transition-colors hover:bg-red-700 tabular-nums"
+              >
+                <PhoneCall size={15} />
+                <span>SOS 15015</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  handleLocateUser();
+                  document.getElementById("localizador")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-brand text-white font-semibold px-3 py-2.5 text-sm transition-colors hover:bg-brand-dark"
+              >
+                <LocateFixed size={15} />
+                <span>Usar localização</span>
+              </button>
+            </div>
+            <div>
+              <a
+                href="#cadastrar"
+                onClick={() => setFormOpenMobile(true)}
+                className="min-h-[44px] inline-flex items-center text-xs font-semibold text-brand dark:text-blue-400 underline underline-offset-4"
+              >
+                Cadastre o seu centro →
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* Desktop (>= md): full action-first editorial header */}
+        <section className="hidden md:block relative bg-slate-950 text-white overflow-hidden pt-32 pb-16 sm:pt-36 sm:pb-20">
           <div className="absolute inset-0">
-            <img
+            <ResponsiveImage
               src="/images/projeto-protecao-luanda.jpg"
-              alt="Centro de acolhimento e proteção infantil da MWANA em Angola"
+              alt="Centro de acolhimento e protecção infantil da MWANA em Angola"
+              sizes="100vw"
+              desktopOnly
               className="h-full w-full object-cover opacity-20"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/80 to-slate-950" />
@@ -177,7 +242,7 @@ export default function Centros() {
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">
             <div className="max-w-3xl">
               <p className="border-l-2 border-terracotta pl-3.5 text-xs font-bold uppercase tracking-[0.2em] text-red-300">
-                Proteção Infantil · Resposta Imediata
+                Protecção Infantil · Resposta Imediata
               </p>
 
               <h1 className="mt-5 text-3xl sm:text-5xl font-extrabold leading-[1.12] tracking-tight">
@@ -185,7 +250,7 @@ export default function Centros() {
               </h1>
 
               <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-                Localize um centro de acolhimento verificado perto de si, acione as linhas oficiais de proteção em Angola ou registe a sua instituição na rede MWANA.
+                Localize um centro de acolhimento verificado perto de si, accione as linhas oficiais de protecção em Angola ou registe a sua instituição na rede MWANA.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -211,6 +276,7 @@ export default function Centros() {
 
                 <a
                   href="#cadastrar"
+                  onClick={() => setFormOpenMobile(true)}
                   className="text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white underline underline-offset-4 px-2 py-2"
                 >
                   Cadastre o seu centro
@@ -223,52 +289,94 @@ export default function Centros() {
         {/* Emergency Support Network Strip + 3-step Guidance */}
         <section
           id="rede-de-apoio"
-          className="scroll-mt-24 py-16 bg-sand-100/80 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-800"
+          className="scroll-mt-24 py-8 md:py-16 bg-sand-100/80 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-800"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-12 lg:grid-cols-[1.2fr_0.9fr] items-start">
+            <div className="grid gap-6 md:gap-12 lg:grid-cols-[1.2fr_0.9fr] items-start">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-terracotta dark:text-red-400">
+                <p className="text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-[0.2em] text-terracotta dark:text-red-400">
                   Rede de Apoio em Angola
                 </p>
-                <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="mt-1 md:mt-2 text-xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   Linhas de resposta imediata
                 </h2>
 
-                <div className="mt-6 grid sm:grid-cols-2 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden bg-white dark:bg-slate-950 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800">
-                  {supportNetworkContacts.map((contact, idx) => (
-                    <a
-                      key={contact.name}
-                      href={contact.telHref}
-                      className={`group p-6 flex flex-col justify-between hover:bg-sand-50 dark:hover:bg-slate-900/70 transition-colors ${
-                        idx >= 2 ? "sm:border-t border-slate-200/80 dark:border-slate-800" : ""
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                          <span>{contact.availability}</span>
-                          <PhoneCall
-                            size={14}
-                            className="text-brand dark:text-blue-400 opacity-70 group-hover:opacity-100 transition-opacity"
-                          />
+                <div className="mt-4 md:mt-6 grid grid-cols-2 gap-px bg-slate-200/80 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl md:rounded-2xl overflow-hidden">
+                  {supportNetworkContacts.map((contact) => {
+                    const isSos = contact.number === "15015";
+                    return (
+                      <a
+                        key={contact.name}
+                        href={contact.telHref}
+                        className={`group p-4 md:p-6 flex flex-col justify-between transition-colors ${
+                          isSos
+                            ? "bg-red-50/70 dark:bg-red-950/30 hover:bg-red-50 dark:hover:bg-red-950/50"
+                            : "bg-white dark:bg-slate-950 hover:bg-sand-50 dark:hover:bg-slate-900/70"
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between text-[11px] font-medium md:font-semibold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-500 dark:text-slate-400">
+                            <span className="truncate">{contact.availability}</span>
+                            <PhoneCall
+                              size={14}
+                              className={`flex-shrink-0 ${
+                                isSos
+                                  ? "text-terracotta dark:text-red-400"
+                                  : "text-brand dark:text-blue-400 opacity-70 group-hover:opacity-100"
+                              } transition-opacity`}
+                            />
+                          </div>
+                          <p
+                            className={`mt-1.5 md:mt-2 text-lg md:text-2xl font-extrabold tabular-nums tracking-tight transition-colors ${
+                              isSos
+                                ? "text-terracotta dark:text-red-400"
+                                : "text-slate-900 dark:text-white group-hover:text-brand dark:group-hover:text-blue-400"
+                            }`}
+                          >
+                            {contact.number}
+                          </p>
+                          <h3 className="mt-0.5 text-xs md:text-sm font-bold text-slate-800 dark:text-slate-200">
+                            {contact.name}
+                          </h3>
                         </div>
-                        <p className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white group-hover:text-brand dark:group-hover:text-blue-400 tabular-nums tracking-tight transition-colors">
-                          {contact.number}
+                        <p className="hidden md:block mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                          {contact.role}
                         </p>
-                        <h3 className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-200">
-                          {contact.name}
-                        </h3>
-                      </div>
-                      <p className="mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                        {contact.role}
-                      </p>
-                    </a>
-                  ))}
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Clean typographic 3-step protocol */}
-              <div className="lg:border-l border-slate-200 dark:border-slate-800 lg:pl-10">
+              {/* Mobile (< md): collapsible 3-step safety protocol */}
+              <div className="md:hidden">
+                <details className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+                  <summary className="min-h-[44px] flex items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-slate-900 dark:text-white cursor-pointer list-none">
+                    <span>O que fazer em caso de risco?</span>
+                    <ChevronDown
+                      size={16}
+                      className="text-slate-500 transition-transform duration-150 group-open:rotate-180"
+                    />
+                  </summary>
+                  <ol className="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <li>
+                      <strong className="text-slate-900 dark:text-white">1. Garanta segurança:</strong>{" "}
+                      Permaneça num local público ou junto de autoridades locais.
+                    </li>
+                    <li>
+                      <strong className="text-slate-900 dark:text-white">2. Ligue antes:</strong>{" "}
+                      Contacte o <strong>15015</strong> ou o centro mais próximo para confirmar recepção.
+                    </li>
+                    <li>
+                      <strong className="text-slate-900 dark:text-white">3. Proteja a imagem:</strong>{" "}
+                      Não divulgue fotos do menor nas redes sociais.
+                    </li>
+                  </ol>
+                </details>
+              </div>
+
+              {/* Desktop (>= md): clean typographic 3-step protocol */}
+              <div className="hidden md:block lg:border-l border-slate-200 dark:border-slate-800 lg:pl-10">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand dark:text-blue-400">
                   Procedimento Seguro
                 </p>
@@ -296,7 +404,7 @@ export default function Centros() {
                       <strong className="text-slate-900 dark:text-white block mb-0.5">
                         Ligue antes de se deslocar
                       </strong>
-                      Contacte o <strong>15015</strong> (SOS Criança) ou o centro mais próximo abaixo para confirmar receção imediata e registo oficial.
+                      Contacte o <strong>15015</strong> (SOS Criança) ou o centro mais próximo abaixo para confirmar recepção imediata e registo oficial.
                     </div>
                   </li>
                   <li className="grid grid-cols-[2rem_1fr] gap-3">
@@ -317,17 +425,17 @@ export default function Centros() {
         </section>
 
         {/* Shelter Center Locator */}
-        <section id="localizador" className="scroll-mt-24 py-20 bg-background dark:bg-slate-950">
+        <section id="localizador" className="scroll-mt-24 py-8 md:py-20 bg-background dark:bg-slate-950">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 md:gap-6">
               <div className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand dark:text-blue-400">
+                <p className="text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-[0.2em] text-brand dark:text-blue-400">
                   Diretório Verificado
                 </p>
-                <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="mt-1 md:mt-2 text-2xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   Centros de Acolhimento
                 </h2>
-                <p className="mt-2.5 text-slate-600 dark:text-slate-300 text-sm sm:text-base">
+                <p className="mt-1.5 md:mt-2.5 text-slate-600 dark:text-slate-300 text-sm md:text-base">
                   Ative a localização para ordenar pela menor distância ou filtre por província e município.
                 </p>
               </div>
@@ -336,7 +444,7 @@ export default function Centros() {
                 type="button"
                 onClick={handleLocateUser}
                 disabled={geoStatus === "loading"}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white font-bold px-6 py-3 text-xs uppercase tracking-wider transition hover:bg-brand-dark disabled:opacity-60 self-start lg:self-auto"
+                className="min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-2 rounded-xl md:rounded-full bg-brand text-white font-semibold md:font-bold px-5 py-2.5 md:px-6 md:py-3 text-sm md:text-xs normal-case md:uppercase tracking-normal md:tracking-wider transition hover:bg-brand-dark disabled:opacity-60 self-start lg:self-auto"
               >
                 <LocateFixed size={15} />
                 {geoStatus === "loading" ? "A obter localização..." : "Usar minha localização"}
@@ -345,7 +453,7 @@ export default function Centros() {
 
             {geoMessage && (
               <p
-                className={`mt-5 text-xs sm:text-sm font-medium border-l-2 pl-3.5 py-1 ${
+                className={`mt-4 md:mt-5 text-xs md:text-sm font-medium border-l-2 pl-3.5 py-1 ${
                   geoStatus === "ready"
                     ? "border-emerald-600 text-emerald-800 dark:text-emerald-300"
                     : "border-amber-600 text-amber-800 dark:text-amber-200"
@@ -357,25 +465,25 @@ export default function Centros() {
 
             {/* Nearest center spotlight */}
             {nearestCenter && (
-              <div className="mt-7 rounded-2xl border border-slate-200 dark:border-slate-800 border-l-4 border-l-brand bg-white dark:bg-slate-900 p-6 shadow-card flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+              <div className="mt-5 md:mt-7 rounded-xl md:rounded-2xl border border-slate-200 dark:border-slate-800 border-l-4 border-l-brand bg-white dark:bg-slate-900 p-4 md:p-6 shadow-none md:shadow-card flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-5">
                 <div className="space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand dark:text-blue-400 tabular-nums">
+                  <p className="text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-[0.16em] text-brand dark:text-blue-400 tabular-nums">
                     Centro mais próximo
                     {nearestCenter.distanceKm !== undefined
                       ? ` · ≈ ${formatDistance(nearestCenter.distanceKm)}`
                       : ""}
                   </p>
-                  <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                  <h3 className="text-lg md:text-xl font-extrabold text-slate-900 dark:text-white">
                     {nearestCenter.name}
                   </h3>
                   <p className="text-sm text-slate-600 dark:text-slate-300">
                     {nearestCenter.address} · {nearestCenter.municipality}, {nearestCenter.province}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-3 flex-shrink-0">
+                <div className="flex flex-wrap gap-2.5 md:gap-3 flex-shrink-0">
                   <a
                     href={`tel:${nearestCenter.phone.replace(/\s+/g, "")}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-brand text-white font-bold px-5 py-2.5 text-xs uppercase tracking-wider hover:bg-brand-dark transition"
+                    className="min-h-[44px] md:min-h-0 inline-flex items-center gap-2 rounded-xl md:rounded-full bg-brand text-white font-semibold md:font-bold px-4 md:px-5 py-2.5 text-xs normal-case md:uppercase tracking-normal md:tracking-wider hover:bg-brand-dark transition"
                   >
                     <PhoneCall size={14} />
                     Ligar agora
@@ -384,7 +492,7 @@ export default function Centros() {
                     href={`https://www.google.com/maps/dir/?api=1&destination=${nearestCenter.lat},${nearestCenter.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-bold px-5 py-2.5 text-xs uppercase tracking-wider hover:border-brand transition"
+                    className="min-h-[44px] md:min-h-0 inline-flex items-center gap-2 rounded-xl md:rounded-full border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-semibold md:font-bold px-4 md:px-5 py-2.5 text-xs normal-case md:uppercase tracking-normal md:tracking-wider hover:border-brand transition"
                   >
                     <Navigation size={14} />
                     Abrir rota
@@ -394,7 +502,7 @@ export default function Centros() {
             )}
 
             {/* Filters Bar */}
-            <div className="mt-8 grid gap-3.5 md:grid-cols-[1.5fr_1fr_auto]">
+            <div className="mt-5 md:mt-8 grid gap-3 md:gap-3.5 md:grid-cols-[1.5fr_1fr_auto]">
               <div className="relative">
                 <Search
                   size={16}
@@ -404,9 +512,9 @@ export default function Centros() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Pesquisar por bairro, município ou nome do centro..."
+                  placeholder="Pesquisar por bairro, município ou nome..."
                   aria-label="Pesquisar centro de acolhimento"
-                  className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 pl-11 pr-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 pl-11 pr-4 py-2.5 md:py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none"
                 />
               </div>
 
@@ -414,7 +522,7 @@ export default function Centros() {
                 value={selectedProvince}
                 onChange={(e) => setSelectedProvince(e.target.value)}
                 aria-label="Filtrar por província"
-                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm text-slate-900 dark:text-white focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none"
+                className="min-h-[44px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-2.5 md:py-3 text-sm text-slate-900 dark:text-white focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none"
               >
                 <option value="Todas">Todas as províncias ({shelterCenters.length})</option>
                 {availableProvinces.map((prov) => (
@@ -430,7 +538,7 @@ export default function Centros() {
                     key={regime}
                     type="button"
                     onClick={() => setRegimeFilter(regime)}
-                    className={`rounded-lg px-4 py-2 text-xs font-bold transition-colors ${
+                    className={`flex-1 md:flex-initial min-h-[44px] md:min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold md:font-bold transition-colors ${
                       regimeFilter === regime
                         ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
                         : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -442,9 +550,9 @@ export default function Centros() {
               </div>
             </div>
 
-            {/* Centers Directory — Clean hairline list/grid without pill clutter */}
+            {/* Centers Directory — Clean hairline list/grid */}
             {filteredCenters.length === 0 ? (
-              <div className="mt-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center space-y-3">
+              <div className="mt-6 md:mt-10 rounded-xl md:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-10 text-center space-y-3">
                 <p className="text-base font-bold text-slate-900 dark:text-white">
                   Nenhum centro encontrado com estes filtros.
                 </p>
@@ -462,17 +570,17 @@ export default function Centros() {
                     setRegimeFilter("Todos");
                     setSearchQuery("");
                   }}
-                  className="text-xs font-bold uppercase tracking-wider text-brand dark:text-blue-400 underline underline-offset-4"
+                  className="min-h-[44px] text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-brand dark:text-blue-400 underline underline-offset-4"
                 >
                   Limpar filtros
                 </button>
               </div>
             ) : (
-              <div className="mt-8 grid gap-px bg-slate-200/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden md:grid-cols-2">
+              <div className="mt-5 md:mt-8 grid gap-px bg-slate-200/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 rounded-xl md:rounded-2xl overflow-hidden md:grid-cols-2">
                 {filteredCenters.map((center) => (
                   <article
                     key={center.id}
-                    className="flex flex-col justify-between bg-white dark:bg-slate-900 p-6 sm:p-7"
+                    className="flex flex-col justify-between bg-white dark:bg-slate-900 p-4 md:p-7"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-3 text-xs">
@@ -490,32 +598,32 @@ export default function Centros() {
                             {formatDistance(center.distanceKm)}
                           </span>
                         ) : (
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          <span className="text-[11px] font-medium md:font-semibold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-400">
                             {center.province}
                           </span>
                         )}
                       </div>
 
-                      <h3 className="mt-3 text-lg font-extrabold text-slate-900 dark:text-white">
+                      <h3 className="mt-2 md:mt-3 text-base md:text-lg font-extrabold text-slate-900 dark:text-white">
                         {center.name}
                       </h3>
 
-                      <p className="mt-2 flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
-                        <MapPin size={15} className="text-slate-400 flex-shrink-0 mt-1" />
+                      <p className="mt-1.5 md:mt-2 flex items-start gap-2 text-xs md:text-sm text-slate-600 dark:text-slate-300">
+                        <MapPin size={15} className="text-slate-400 flex-shrink-0 mt-0.5 md:mt-1" />
                         <span>
                           {center.address} — {center.municipality}, {center.province}
                         </span>
                       </p>
 
-                      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-2 md:mt-3 text-xs text-slate-500 dark:text-slate-400">
                         {center.services.join(" · ")}
                       </p>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div className="mt-4 md:mt-6 pt-3 md:pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                       <a
                         href={`tel:${center.phone.replace(/\s+/g, "")}`}
-                        className="inline-flex items-center gap-2 text-sm font-bold text-brand dark:text-blue-400 hover:underline tabular-nums"
+                        className="min-h-[44px] md:min-h-0 inline-flex items-center gap-2 text-sm font-bold text-brand dark:text-blue-400 hover:underline tabular-nums"
                       >
                         <PhoneCall size={14} />
                         {center.phone}
@@ -525,10 +633,11 @@ export default function Centros() {
                         href={`https://www.google.com/maps/dir/?api=1&destination=${center.lat},${center.lng}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 hover:text-brand dark:hover:text-blue-400 transition-colors"
+                        className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-700 dark:text-slate-200 hover:text-brand dark:hover:text-blue-400 transition-colors"
                       >
                         <Navigation size={13} />
-                        Rota no mapa
+                        Rota
+                        <span className="hidden md:inline"> no mapa</span>
                         <ExternalLink size={12} />
                       </a>
                     </div>
@@ -539,29 +648,47 @@ export default function Centros() {
           </div>
         </section>
 
-        {/* Register Your Center ("Cadastre o seu centro") */}
+        {/* Register Your Center ("Cadastre o seu centro") — single #cadastrar & single <form> */}
         <section
           id="cadastrar"
-          className="scroll-mt-24 py-24 bg-sand-100/75 dark:bg-slate-900/50 border-t border-slate-200/70 dark:border-slate-800/70"
+          className="scroll-mt-24 py-8 md:py-24 bg-sand-100/75 dark:bg-slate-900/50 border-t border-slate-200/70 dark:border-slate-800/70"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-12 lg:grid-cols-[0.85fr_1.35fr] items-start">
-              <div className="space-y-5">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand dark:text-blue-400">
+            <div className="grid gap-6 md:gap-12 lg:grid-cols-[0.85fr_1.35fr] items-start">
+              <div className="space-y-3 md:space-y-5">
+                <p className="text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-[0.2em] text-brand dark:text-blue-400">
                   Rede de Associados
                 </p>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                <h2 className="text-2xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
                   Cadastre o seu centro de acolhimento
                 </h2>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                   Lares infantis, centros temporários e associações comunitárias em Angola podem integrar a rede MWANA para encaminhamentos coordenados, formação técnica e apoio logístico.
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed border-l-2 border-slate-300 dark:border-slate-700 pl-3.5">
+                <p className="hidden md:block text-xs text-slate-500 dark:text-slate-400 leading-relaxed border-l-2 border-slate-300 dark:border-slate-700 pl-3.5">
                   Todos os pedidos passam por verificação documental e visita técnica antes da publicação no diretório público.
                 </p>
+
+                {/* Mobile collapsible form toggle */}
+                <button
+                  type="button"
+                  onClick={() => setFormOpenMobile((prev) => !prev)}
+                  aria-expanded={formOpenMobile}
+                  className="md:hidden min-h-[44px] w-full inline-flex items-center justify-between rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm font-bold text-slate-900 dark:text-white transition-colors hover:border-brand"
+                >
+                  <span>{formOpenMobile ? "Ocultar formulário" : "Cadastre o seu centro +"}</span>
+                  <ChevronDown
+                    size={16}
+                    className={`transition-transform duration-150 ${formOpenMobile ? "rotate-180" : ""}`}
+                  />
+                </button>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-10 shadow-card">
+              <div
+                className={`${
+                  formOpenMobile ? "block" : "hidden md:block"
+                } rounded-xl md:rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 md:p-10 shadow-none md:shadow-card`}
+              >
                 {registered ? (
                   <div className="py-6 text-center space-y-3">
                     <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
@@ -575,29 +702,37 @@ export default function Centros() {
                     </p>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit(onRegisterCenter)} className="space-y-5">
-                    <div className="grid gap-5 sm:grid-cols-2">
+                  <form onSubmit={handleSubmit(onRegisterCenter)} className="space-y-4 md:space-y-5">
+                    <div className="grid gap-4 md:gap-5 sm:grid-cols-2">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        <label
+                          htmlFor="centro-nome"
+                          className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                        >
                           Nome do Centro / Associação
                         </label>
                         <input
+                          id="centro-nome"
                           type="text"
                           {...register("nomeCentro", { required: "Indique o nome do centro" })}
-                          className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
+                          className="w-full min-h-[44px] rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
                         />
                         {errors.nomeCentro && (
                           <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.nomeCentro.message}</p>
                         )}
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                          Responsável / Direção
+                        <label
+                          htmlFor="centro-responsavel"
+                          className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                        >
+                          Responsável / Direcção
                         </label>
                         <input
+                          id="centro-responsavel"
                           type="text"
                           {...register("responsavel", { required: "Indique o nome do responsável" })}
-                          className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
+                          className="w-full min-h-[44px] rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
                         />
                         {errors.responsavel && (
                           <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.responsavel.message}</p>
@@ -605,32 +740,40 @@ export default function Centros() {
                       </div>
                     </div>
 
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid gap-4 md:gap-5 sm:grid-cols-2">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                          Telefone Direto
+                        <label
+                          htmlFor="centro-telefone"
+                          className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                        >
+                          Telefone Directo
                         </label>
                         <input
+                          id="centro-telefone"
                           type="tel"
                           placeholder="+244 9XX XXX XXX"
                           {...register("telefone", { required: "O telefone é obrigatório" })}
-                          className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
+                          className="w-full min-h-[44px] rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
                         />
                         {errors.telefone && (
                           <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.telefone.message}</p>
                         )}
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        <label
+                          htmlFor="centro-email"
+                          className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                        >
                           Email Institucional
                         </label>
                         <input
+                          id="centro-email"
                           type="email"
                           {...register("email", {
                             required: "O email é obrigatório",
                             pattern: { value: /^\S+@\S+$/i, message: "Email inválido" },
                           })}
-                          className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
+                          className="w-full min-h-[44px] rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
                         />
                         {errors.email && (
                           <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.email.message}</p>
@@ -638,14 +781,18 @@ export default function Centros() {
                       </div>
                     </div>
 
-                    <div className="grid gap-5 sm:grid-cols-3">
+                    <div className="grid gap-4 md:gap-5 sm:grid-cols-3">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        <label
+                          htmlFor="centro-provincia"
+                          className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                        >
                           Província
                         </label>
                         <select
+                          id="centro-provincia"
                           {...register("provincia", { required: "Selecione a província" })}
-                          className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
+                          className="w-full min-h-[44px] rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
                         >
                           <option value="">Selecione...</option>
                           {angolaProvinces.map((prov) => (
@@ -659,25 +806,33 @@ export default function Centros() {
                         )}
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        <label
+                          htmlFor="centro-municipio"
+                          className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                        >
                           Município
                         </label>
                         <input
+                          id="centro-municipio"
                           type="text"
                           {...register("municipio", { required: "Indique o município" })}
-                          className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
+                          className="w-full min-h-[44px] rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
                         />
                         {errors.municipio && (
                           <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.municipio.message}</p>
                         )}
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        <label
+                          htmlFor="centro-regime"
+                          className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                        >
                           Regime
                         </label>
                         <select
+                          id="centro-regime"
                           {...register("regime")}
-                          className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
+                          className="w-full min-h-[44px] rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
                         >
                           <option value="24h">Acolhimento 24h</option>
                           <option value="Diurno">Regime Diurno</option>
@@ -685,31 +840,39 @@ export default function Centros() {
                       </div>
                     </div>
 
-                    <div className="grid gap-5 sm:grid-cols-[1.6fr_0.8fr]">
+                    <div className="grid gap-4 md:gap-5 sm:grid-cols-[1.6fr_0.8fr]">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        <label
+                          htmlFor="centro-endereco"
+                          className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                        >
                           Endereço / Referência
                         </label>
                         <input
+                          id="centro-endereco"
                           type="text"
                           placeholder="Rua, bairro e ponto de referência"
                           {...register("endereco", { required: "Indique o endereço do centro" })}
-                          className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
+                          className="w-full min-h-[44px] rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
                         />
                         {errors.endereco && (
                           <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.endereco.message}</p>
                         )}
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        <label
+                          htmlFor="centro-capacidade"
+                          className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                        >
                           Capacidade (vagas)
                         </label>
                         <input
+                          id="centro-capacidade"
                           type="number"
                           min={1}
                           placeholder="Ex.: 30"
                           {...register("capacidade", { required: "Indique a capacidade" })}
-                          className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
+                          className="w-full min-h-[44px] rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white"
                         />
                         {errors.capacidade && (
                           <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.capacidade.message}</p>
@@ -718,14 +881,18 @@ export default function Centros() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                      <label
+                        htmlFor="centro-servicos"
+                        className="block text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-slate-600 dark:text-slate-300 md:text-slate-500 md:dark:text-slate-400 mb-1.5 md:mb-2"
+                      >
                         Serviços Prestados e Faixa Etária
                       </label>
                       <textarea
+                        id="centro-servicos"
                         rows={3}
                         placeholder="Ex.: Acolhimento temporário de 0 a 14 anos, apoio escolar, nutrição e mediação familiar..."
                         {...register("servicos", { required: "Descreva brevemente os serviços" })}
-                        className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white resize-none"
+                        className="w-full rounded-xl bg-sand-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 md:py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none dark:text-white resize-none"
                       />
                       {errors.servicos && (
                         <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.servicos.message}</p>
@@ -754,7 +921,7 @@ export default function Centros() {
 
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center rounded-full bg-brand text-white font-bold py-4 text-xs uppercase tracking-wider transition hover:bg-brand-dark"
+                      className="min-h-[44px] w-full inline-flex items-center justify-center rounded-xl md:rounded-full bg-brand text-white font-semibold md:font-bold py-3.5 md:py-4 text-sm md:text-xs normal-case md:uppercase tracking-normal md:tracking-wider transition hover:bg-brand-dark"
                     >
                       Submeter Pedido de Registo
                     </button>

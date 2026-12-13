@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MapPin, ArrowUpRight } from "lucide-react";
+import { ResponsiveImage } from "./ResponsiveImage";
 
 interface ProjectCardProps {
   title: string;
@@ -9,6 +10,7 @@ interface ProjectCardProps {
   href: string;
   location?: string;
   percent?: number;
+  desktopOnly?: boolean;
 }
 
 export function ProjectCard({
@@ -19,41 +21,43 @@ export function ProjectCard({
   href,
   location,
   percent,
+  desktopOnly = false,
 }: ProjectCardProps) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl">
-      <div className="relative h-56 sm:h-60 overflow-hidden bg-sand-100 dark:bg-slate-800">
-        <img
+    <article className="group flex flex-col overflow-hidden rounded-xl md:rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-none md:shadow-card transition-all duration-300 md:hover:-translate-y-1 hover:border-brand/30 md:hover:shadow-xl">
+      <div className="relative h-44 md:h-60 overflow-hidden bg-sand-100 dark:bg-slate-800">
+        <ResponsiveImage
           src={image}
           alt={title}
+          sizes="(max-width: 768px) 100vw, 33vw"
+          desktopOnly={desktopOnly}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
-        <div className="absolute top-4 left-4">
-          <span className="inline-flex rounded-full bg-brand/95 backdrop-blur-sm px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+        <div className="absolute top-3 left-3 md:top-4 md:left-4">
+          <span className="inline-flex rounded-full bg-brand/95 md:backdrop-blur-sm px-2.5 py-0.5 md:px-3 md:py-1 text-[11px] font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-wider text-white md:shadow-sm">
             {category}
           </span>
         </div>
         {location ? (
-          <div className="absolute bottom-3.5 left-4 flex items-center gap-1.5 text-xs font-semibold text-white/95 drop-shadow-sm">
+          <div className="absolute bottom-3 left-3 md:bottom-3.5 md:left-4 flex items-center gap-1.5 text-xs font-semibold text-white/95 drop-shadow-sm">
             <MapPin size={13} className="text-accent flex-shrink-0" />
             <span>{location}</span>
           </div>
         ) : null}
       </div>
 
-      <div className="flex flex-grow flex-col justify-between p-6 sm:p-7 space-y-5">
-        <div className="space-y-3">
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug group-hover:text-brand dark:group-hover:text-blue-400 transition-colors">
+      <div className="flex flex-grow flex-col justify-between p-4 md:p-7 space-y-4 md:space-y-5">
+        <div className="space-y-2 md:space-y-3">
+          <h3 className="text-base md:text-xl font-bold text-slate-900 dark:text-white leading-snug group-hover:text-brand dark:group-hover:text-blue-400 transition-colors">
             <Link href={href}>{title}</Link>
           </h3>
-          <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed line-clamp-3">
+          <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed line-clamp-2 md:line-clamp-3">
             {description}
           </p>
         </div>
 
-        <div className="space-y-4 pt-1">
+        <div className="space-y-3 md:space-y-4 pt-1">
           {typeof percent === "number" ? (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs font-semibold">
@@ -71,9 +75,9 @@ export function ProjectCard({
 
           <Link
             href={href}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-brand dark:text-blue-400 hover:text-brand-dark transition-colors"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 text-sm font-bold text-brand dark:text-blue-400 hover:text-brand-dark transition-colors"
           >
-            <span>Ver projeto</span>
+            <span>Ver projecto</span>
             <ArrowUpRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         </div>

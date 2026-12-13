@@ -1,0 +1,23 @@
+{
+  "name": "MWANA Angola — Protecção Infantil e Impacto Social",
+  "short_name": "MWANA",
+  "description": "Centros de acolhimento, protecção infantil, educação inclusiva e saúde comunitária em Angola.",
+  "lang": "pt-AO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0052B4",
+  "icons": [
+    {
+      "src": "/logo-96.webp",
+      "sizes": "96x96",
+      "type": "image/webp"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
