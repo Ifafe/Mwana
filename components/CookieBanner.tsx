@@ -41,18 +41,13 @@ export function CookieBanner() {
   return (
     <aside
       role="dialog"
-      aria-label="Preferências de cookies"
+      aria-label="Aviso e preferências de cookies"
       className="fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:inset-x-auto md:right-5 md:bottom-5 z-40 max-w-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-3 shadow-sm"
     >
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
-          Usamos cookies para estatísticas anónimas.{" "}
-          <Link
-            href="/cookies"
-            className="text-slate-900 dark:text-white underline underline-offset-2 hover:text-brand dark:hover:text-blue-400"
-          >
-            Saber mais
-          </Link>
+      <div className="flex items-start justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800">
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          <strong className="font-semibold text-slate-700 dark:text-slate-200">Aviso:</strong>{" "}
+          este portal encontra-se em fase de desenvolvimento; alguns dados, indicadores e conteúdos apresentados são meramente ilustrativos e sujeitos a actualização.
         </p>
         <button
           type="button"
@@ -63,6 +58,16 @@ export function CookieBanner() {
           <X size={15} />
         </button>
       </div>
+
+      <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+        Usamos cookies para estatísticas anónimas.{" "}
+        <Link
+          href="/cookies"
+          className="text-slate-900 dark:text-white underline underline-offset-2 hover:text-brand dark:hover:text-blue-400"
+        >
+          Saber mais
+        </Link>
+      </p>
 
       <div className="mt-2.5 flex items-center gap-2">
         <button

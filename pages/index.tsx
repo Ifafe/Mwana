@@ -129,8 +129,8 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 2b. Child Protection & Nearest Shelter Quick Access */}
-        <section className="pt-4 pb-2 md:pt-12 md:pb-2 bg-background dark:bg-slate-950">
+        {/* 2b. Child Protection & Nearest Shelter Quick Access (Desktop >= md; mobile Hero already has Achar Centro + SOS 15015) */}
+        <section className="hidden md:block pt-12 pb-2 bg-background dark:bg-slate-950">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="rounded-xl md:rounded-2xl border border-slate-200/90 dark:border-slate-800 border-l-4 border-l-terracotta bg-white dark:bg-slate-900 p-4 md:p-6 md:px-8 shadow-none md:shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4 md:gap-5">
               <div className="space-y-1">
@@ -170,22 +170,22 @@ export default function Home() {
           <AfricanPattern className="text-slate-900 dark:text-white" opacity={0.025} />
 
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            {/* Mobile (< md): concise mission summary + link */}
-            <div className="md:hidden rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2.5">
+            {/* Mobile (< md): quiet editorial mission summary directly on canvas */}
+            <div className="md:hidden space-y-2">
               <span className="text-xs font-semibold text-brand dark:text-blue-400">
-                Quem Somos
+                Quem somos
               </span>
               <h2 className="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
                 Protecção infantil e desenvolvimento comunitário em Angola.
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
-                Atuamos em Luanda, Huambo, Moxico, Benguela e Cabinda em educação, nutrição e salvaguarda de direitos.
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Actuamos em Luanda, Huambo, Moxico, Benguela e Cabinda em educação, nutrição e salvaguarda de direitos.
               </p>
               <Link
                 href="/sobre"
-                className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-bold text-brand dark:text-blue-400 hover:underline"
+                className="min-h-[40px] inline-flex items-center gap-1.5 text-sm font-semibold text-brand dark:text-blue-400 hover:underline pt-0.5"
               >
-                <span>Nossa História</span>
+                <span>Conhecer a nossa história</span>
                 <ArrowRight size={15} />
               </Link>
             </div>
@@ -311,19 +311,19 @@ export default function Home() {
         <section className="py-8 md:py-24 bg-background dark:bg-slate-950">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <SectionHeading
-              eyebrow="Atualidade"
+              eyebrow="Actualidade"
               title="Notícias & Histórias"
               description="Acompanhe os avanços no terreno, acordos institucionais e histórias reais das comunidades angolanas apoiadas pela MWANA."
             />
 
-            {/* Mobile (< md): top 2 compact headline links */}
-            <div className="md:hidden space-y-4">
-              <div className="divide-y divide-slate-200/80 dark:divide-slate-800 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            {/* Mobile (< md): clean hairline list directly on canvas */}
+            <div className="md:hidden space-y-2">
+              <div className="divide-y divide-slate-200/80 dark:divide-slate-800 border-y border-slate-200/80 dark:border-slate-800">
                 {newsArticles.slice(0, 2).map((article) => (
                   <Link
                     key={article.slug}
                     href={`/noticias/${article.slug}`}
-                    className="block p-4 space-y-1.5 hover:bg-sand-50 dark:hover:bg-slate-800/60 transition-colors"
+                    className="block py-3.5 space-y-1 transition-colors hover:text-brand"
                   >
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       <span className="font-semibold text-brand dark:text-blue-400">{article.category}</span>
@@ -338,9 +338,9 @@ export default function Home() {
               </div>
               <Link
                 href="/noticias"
-                className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-bold text-brand dark:text-blue-400 hover:underline"
+                className="min-h-[40px] inline-flex items-center gap-1.5 text-sm font-semibold text-brand dark:text-blue-400 hover:underline"
               >
-                <span>Ver todas</span>
+                <span>Ver todas as notícias</span>
                 <ArrowRight size={15} />
               </Link>
             </div>
@@ -364,31 +364,36 @@ export default function Home() {
         </section>
 
         {/* 6. Parceiros */}
-        <section className="py-8 md:py-20 bg-sand-100 dark:bg-slate-900/60 border-y border-slate-200/70 dark:border-slate-800/70 relative overflow-hidden">
+        <section className="py-7 md:py-20 bg-sand-100/70 md:bg-sand-100 dark:bg-slate-900/50 border-t md:border-y border-slate-200/70 dark:border-slate-800/70 relative overflow-hidden">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mx-auto text-center mb-5 md:mb-10">
-              <h3 className="text-xs font-semibold md:font-bold normal-case md:uppercase tracking-normal md:tracking-[0.2em] text-brand dark:text-blue-400">
+            {/* Mobile quiet header row */}
+            <div className="md:hidden flex items-center justify-between gap-3 mb-4">
+              <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Parceiros institucionais
+              </h3>
+              <Link
+                href="/parceiros"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand dark:text-blue-400 hover:underline"
+              >
+                <span>Ver todos</span>
+                <ArrowRight size={13} />
+              </Link>
+            </div>
+            {/* Desktop full heading preserved */}
+            <div className="hidden md:block max-w-2xl mx-auto text-center mb-10">
+              <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-brand dark:text-blue-400">
                 Organizações e Empresas Parceiras
               </h3>
-              <h4 className="mt-1 md:mt-2 text-lg md:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <h4 className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Unidos para maximizar o impacto social em Angola
               </h4>
             </div>
             <PartnerCarousel logos={partnerLogos} />
-            <div className="md:hidden mt-3 text-center">
-              <Link
-                href="/parceiros"
-                className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-bold text-brand dark:text-blue-400 hover:underline"
-              >
-                <span>Ver parceiros</span>
-                <ArrowRight size={15} />
-              </Link>
-            </div>
           </div>
         </section>
 
-        {/* 7. CTA Section */}
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* 7. CTA Section (Desktop >= md; mobile already has Doar in header, bottom bar & footer) */}
+        <div className="hidden md:block mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <CTASection
             eyebrow="Junte-se à nossa missão"
             title="Dê o seu contributo hoje para mudar um futuro."

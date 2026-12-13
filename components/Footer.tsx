@@ -282,25 +282,30 @@ export function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="mx-auto max-w-7xl px-4 py-3.5 md:py-7 sm:px-6 lg:px-8 text-xs text-slate-500 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-4">
-        <p>
-          © {new Date().getFullYear()} MWANA Angola
-          <span className="hidden md:inline">. Todos os direitos reservados. Associação Social sem fins lucrativos.</span>
-        </p>
-        <div className="flex flex-wrap gap-3.5 md:gap-6">
-          <Link href="/politica-de-privacidade" className="hover:text-white transition-colors">
-            <span className="md:hidden">Privacidade</span>
-            <span className="hidden md:inline">Política de Privacidade</span>
-          </Link>
-          <Link href="/termos" className="hover:text-white transition-colors">
-            <span className="md:hidden">Termos</span>
-            <span className="hidden md:inline">Termos de Uso</span>
-          </Link>
-          <Link href="/cookies" className="hover:text-white transition-colors">
-            <span className="md:hidden">Cookies</span>
-            <span className="hidden md:inline">Política de Cookies</span>
-          </Link>
+      <div className="mx-auto max-w-7xl px-4 py-3.5 md:py-7 sm:px-6 lg:px-8 text-xs text-slate-500 space-y-2">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-4">
+          <p>
+            © {new Date().getFullYear()} MWANA Angola
+            <span className="hidden md:inline">. Todos os direitos reservados. Associação Social sem fins lucrativos.</span>
+          </p>
+          <div className="flex flex-wrap gap-3.5 md:gap-6">
+            <Link href="/politica-de-privacidade" className="hover:text-white transition-colors">
+              <span className="md:hidden">Privacidade</span>
+              <span className="hidden md:inline">Política de Privacidade</span>
+            </Link>
+            <Link href="/termos" className="hover:text-white transition-colors">
+              <span className="md:hidden">Termos</span>
+              <span className="hidden md:inline">Termos de Uso</span>
+            </Link>
+            <Link href="/cookies" className="hover:text-white transition-colors">
+              <span className="md:hidden">Cookies</span>
+              <span className="hidden md:inline">Política de Cookies</span>
+            </Link>
+          </div>
         </div>
+        <p className="text-[11px] text-slate-500/90 leading-snug">
+          Portal em fase de desenvolvimento — alguns dados e conteúdos são ilustrativos e sujeitos a actualização.
+        </p>
       </div>
     </footer>
   );

@@ -300,7 +300,7 @@ export const faqItems = [
 
 export const contactDetails = {
   email: "contacto@mwana.org",
-  phone: "+244 912 345 678",
+  phone: "+244 939 927 811",
   address: "Rua da Esperança 121, Ingombota, Luanda, Angola",
   hours: "Segunda a Sexta-feira, das 8h00 às 17h00",
 };
@@ -382,7 +382,7 @@ export const shelterCenters: ShelterCenter[] = [
     province: "Luanda",
     municipality: "Ingombota",
     address: "Rua da Esperança 121, Ingombota, Luanda",
-    phone: "+244 912 345 678",
+    phone: "+244 939 927 811",
     regime: "Diurno",
     ageRange: "3 a 15 anos",
     capacityStatus: "Vagas disponíveis",
@@ -504,8 +504,8 @@ export const supportNetworkContacts: SupportNetworkContact[] = [
   },
   {
     name: "Central de Apoio MWANA",
-    number: "+244 912 345 678",
-    telHref: "tel:+244912345678",
+    number: "+244 939 927 811",
+    telHref: "tel:+244939927811",
     availability: "Seg–Dom · Triagem activa",
     role: "Articulação directa com centros parceiros, equipas técnicas locais e acompanhamento de reintegração.",
     priority: "apoio",
