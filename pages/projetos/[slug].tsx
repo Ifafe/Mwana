@@ -5,7 +5,7 @@ import { Layout } from "../../components/Layout";
 import { AfricanPattern } from "../../components/AfricanPattern";
 import { ResponsiveImage } from "../../components/ResponsiveImage";
 import { allProjects, type ProjectItem } from "../../data/siteData";
-import { MapPin, Users, Activity, Calendar, ArrowLeft, Heart } from "lucide-react";
+import { MapPin, Users, Activity, Calendar, ArrowLeft, Heart, Building2 } from "lucide-react";
 
 interface DetalheProjetoProps {
   project: ProjectItem;
@@ -73,10 +73,18 @@ export default function DetalheProjeto({ project }: DetalheProjetoProps) {
               <h1 className="text-2xl md:text-5xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white md:text-white">
                 {project.title}
               </h1>
-              <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 md:text-slate-200 md:dark:text-slate-200 font-medium">
-                <MapPin size={16} className="text-brand dark:text-blue-400 md:text-accent md:dark:text-accent" />{" "}
-                {project.location}
-              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600 dark:text-slate-300 md:text-slate-200 md:dark:text-slate-200 font-medium">
+                <span className="inline-flex items-center gap-2">
+                  <MapPin size={16} className="text-brand dark:text-blue-400 md:text-accent md:dark:text-accent" />
+                  {project.location}
+                </span>
+                {project.sponsor ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 dark:border-slate-700 md:border-white/20 bg-white/80 dark:bg-slate-900/70 md:bg-white/10 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 md:text-white">
+                    <Building2 size={13} className="text-brand dark:text-blue-400 md:text-accent" />
+                    Financiado por <strong className="font-semibold">{project.sponsor.name}</strong>
+                  </span>
+                ) : null}
+              </div>
             </div>
           </div>
         </section>
@@ -149,6 +157,31 @@ export default function DetalheProjeto({ project }: DetalheProjetoProps) {
                     Detalhes do Impacto
                   </h3>
                   <div className="space-y-4">
+                    {project.sponsor ? (
+                      <div className="flex items-center gap-3 md:gap-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        {project.sponsor.logo ? (
+                          <img
+                            src={project.sponsor.logo}
+                            alt={project.sponsor.name}
+                            width={40}
+                            height={40}
+                            className="h-10 w-10 rounded-lg object-contain bg-white p-1 border border-slate-200 dark:border-slate-700 flex-shrink-0"
+                          />
+                        ) : (
+                          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-sand-50 dark:bg-slate-800 text-xs font-extrabold tracking-tight text-brand dark:text-blue-400 flex-shrink-0">
+                            {project.sponsor.shortMark || <Building2 size={16} />}
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-xs md:uppercase md:tracking-wider text-slate-400">
+                            {project.sponsor.role || "Financiado por"}
+                          </p>
+                          <p className="text-sm font-bold text-slate-900 dark:text-white">
+                            {project.sponsor.name}
+                          </p>
+                        </div>
+                      </div>
+                    ) : null}
                     <div className="flex items-center gap-3 md:gap-4">
                       <Users size={18} className="md:hidden text-brand dark:text-blue-400 flex-shrink-0" />
                       <div className="hidden md:flex h-11 w-11 items-center justify-center rounded-xl bg-sand-100 dark:bg-slate-800 text-brand dark:text-blue-400">

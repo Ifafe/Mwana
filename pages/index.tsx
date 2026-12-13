@@ -10,7 +10,7 @@ import { SectionHeading } from "../components/SectionHeading";
 import { AfricanPattern } from "../components/AfricanPattern";
 import { ResponsiveImage } from "../components/ResponsiveImage";
 import { heroStats, featuredProjects, allProjects, newsArticles, partnerLogos } from "../data/siteData";
-import { MapPin, PhoneCall, ArrowRight } from "lucide-react";
+import { MapPin, PhoneCall, ArrowRight, Building2 } from "lucide-react";
 
 export default function Home() {
   return (
@@ -262,6 +262,17 @@ export default function Home() {
                     <h3 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
                       {project.title}
                     </h3>
+                    {project.sponsor ? (
+                      <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <Building2 size={12} className="text-slate-400 flex-shrink-0" />
+                        <span>
+                          Financiado por{" "}
+                          <strong className="font-semibold text-slate-700 dark:text-slate-200">
+                            {project.sponsor.name}
+                          </strong>
+                        </span>
+                      </p>
+                    ) : null}
                     <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
                         className="h-full rounded-full bg-brand dark:bg-blue-500"
@@ -291,6 +302,7 @@ export default function Home() {
                   image={project.image}
                   location={project.location}
                   percent={project.percent}
+                  sponsor={project.sponsor}
                   href={`/projetos/${project.slug}`}
                   desktopOnly
                 />

@@ -6,7 +6,7 @@ import { ProjectCard } from "../components/ProjectCard";
 import { AfricanPattern } from "../components/AfricanPattern";
 import { ResponsiveImage } from "../components/ResponsiveImage";
 import { allProjects } from "../data/siteData";
-import { Search, MapPin, ArrowUpRight } from "lucide-react";
+import { Search, MapPin, ArrowUpRight, Building2 } from "lucide-react";
 
 export default function Projectos() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -165,6 +165,17 @@ export default function Projectos() {
                             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
                               {project.description}
                             </p>
+                            {project.sponsor ? (
+                              <p className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
+                                <Building2 size={11} className="text-slate-400 flex-shrink-0" />
+                                <span>
+                                  Financiado por{" "}
+                                  <strong className="font-semibold text-slate-700 dark:text-slate-200">
+                                    {project.sponsor.name}
+                                  </strong>
+                                </span>
+                              </p>
+                            ) : null}
                           </div>
                         </div>
 
@@ -206,6 +217,7 @@ export default function Projectos() {
                         image={project.image}
                         location={project.location}
                         percent={project.percent}
+                        sponsor={project.sponsor}
                         href={`/projetos/${project.slug}`}
                       />
                     ))}

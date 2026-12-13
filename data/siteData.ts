@@ -17,6 +17,13 @@ export const heroStats = [
   { value: "5", label: "Províncias em Angola" },
 ];
 
+export interface ProjectSponsor {
+  name: string;
+  shortMark?: string;
+  logo?: string;
+  role?: string;
+}
+
 export interface ProjectItem {
   slug: string;
   title: string;
@@ -31,6 +38,7 @@ export interface ProjectItem {
   status: "Activo" | "Concluído";
   date: string;
   content: string;
+  sponsor?: ProjectSponsor;
 }
 
 export const featuredProjects: ProjectItem[] = [
@@ -48,6 +56,11 @@ export const featuredProjects: ProjectItem[] = [
     beneficiaries: "1.200 Crianças",
     status: "Activo",
     date: "Início: Jan 2026",
+    sponsor: {
+      name: "Fundação BFA",
+      shortMark: "BFA",
+      role: "Financiador Principal",
+    },
     content:
       "O projecto 'Educação Para Todos' combate as barreiras de acesso ao ensino primário no Planalto Central, na província do Huambo. Através da construção de salas de aula resilientes e da entrega de manuais escolares, apoiamos centenas de crianças que antes estudavam ao ar livre. O envolvimento das famílias é central: trabalhamos directamente com pais, encarregados de educação e direções escolares na gestão participativa.",
   },
@@ -65,6 +78,11 @@ export const featuredProjects: ProjectItem[] = [
     beneficiaries: "3.550 Famílias",
     status: "Activo",
     date: "Início: Mar 2026",
+    sponsor: {
+      name: "Unitel",
+      shortMark: "UNI",
+      role: "Parceiro Financiador",
+    },
     content:
       "Dada a vasta extensão territorial da província do Moxico, muitas famílias vivem a dezenas de quilómetros do posto de saúde mais próximo. As nossas Brigadas de Saúde Móveis deslocam-se com enfermeiros, pediatras e técnicos de nutrição para realizar consultas de rotina, vacinar recém-nascidos e distribuir papas fortificadas no combate à desnutrição infantil.",
   },
@@ -103,6 +121,11 @@ export const allProjects: ProjectItem[] = [
     beneficiaries: "2.000 Alunos",
     status: "Concluído",
     date: "Concluído: Jun 2026",
+    sponsor: {
+      name: "Banco BAI",
+      shortMark: "BAI",
+      role: "Financiador Integral",
+    },
     content:
       "A falta de água potável e saneamento nas escolas é uma das principais causas do absentismo escolar, sobretudo entre raparigas. Este projecto instalou chafarizes alimentados por painéis solares e construiu blocos sanitários dignos em escolas periféricas de Benguela, promovendo saúde, higiene e permanência escolar.",
   },

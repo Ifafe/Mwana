@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { MapPin, ArrowUpRight } from "lucide-react";
+import { MapPin, ArrowUpRight, Building2 } from "lucide-react";
 import { ResponsiveImage } from "./ResponsiveImage";
+import type { ProjectSponsor } from "../data/siteData";
 
 interface ProjectCardProps {
   title: string;
@@ -10,6 +11,7 @@ interface ProjectCardProps {
   href: string;
   location?: string;
   percent?: number;
+  sponsor?: ProjectSponsor;
   desktopOnly?: boolean;
 }
 
@@ -21,6 +23,7 @@ export function ProjectCard({
   href,
   location,
   percent,
+  sponsor,
   desktopOnly = false,
 }: ProjectCardProps) {
   return (
@@ -70,6 +73,34 @@ export function ProjectCard({
                   style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
                 />
               </div>
+            </div>
+          ) : null}
+
+          {sponsor ? (
+            <div className="flex items-center gap-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+              {sponsor.logo ? (
+                <img
+                  src={sponsor.logo}
+                  alt={sponsor.name}
+                  width={24}
+                  height={24}
+                  loading="lazy"
+                  className="h-6 w-6 rounded object-contain bg-white p-0.5 border border-slate-200 dark:border-slate-700 flex-shrink-0"
+                />
+              ) : (
+                <span
+                  className="inline-flex h-6 min-w-[24px] px-1.5 items-center justify-center rounded border border-slate-200 dark:border-slate-700 bg-sand-50 dark:bg-slate-800 text-[10px] font-bold tracking-tight text-slate-700 dark:text-slate-200 flex-shrink-0"
+                  aria-hidden="true"
+                >
+                  {sponsor.shortMark || <Building2 size={12} />}
+                </span>
+              )}
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                Financiado por{" "}
+                <strong className="font-semibold text-slate-800 dark:text-slate-200">
+                  {sponsor.name}
+                </strong>
+              </p>
             </div>
           ) : null}
 
